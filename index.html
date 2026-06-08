@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hankyu Travel — AI Itinerary Platform Development Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a18;
+    --ink-mid: #4a4a46;
+    --ink-light: #8a8a84;
+    --paper: #faf9f5;
+    --surface: #f3f1eb;
+    --border: #e2dfd5;
+    --accent: #b85c2c;
+    --accent-light: #f5ece4;
+    --accent-mid: #d47548;
+    --blue: #2c5f8a;
+    --blue-light: #e4edf5;
+    --teal: #2a7a6a;
+    --teal-light: #e4f2ef;
+    --amber: #8a6020;
+    --amber-light: #f5ecd8;
+    --green: #3a6a2a;
+    --green-light: #e8f2e4;
+    --purple: #5a3a8a;
+    --purple-light: #ede8f5;
+    --coral: #c44040;
+    --coral-light: #f5e8e8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  /* ── COVER ── */
+  .cover {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 80px 64px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: 20px; right: 60px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .cover-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 48px;
+  }
+  .cover h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 54px;
+    line-height: 1.08;
+    font-weight: 400;
+    margin-bottom: 24px;
+    max-width: 640px;
+    position: relative;
+  }
+  .cover-sub {
+    font-size: 16px;
+    color: rgba(255,255,255,0.55);
+    max-width: 480px;
+    line-height: 1.6;
+    margin-bottom: 56px;
+  }
+  .cover-meta {
+    display: flex;
+    gap: 48px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 32px;
+    position: relative;
+  }
+  .cover-meta-item label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 4px;
+  }
+  .cover-meta-item span {
+    font-size: 14px;
+    color: rgba(255,255,255,0.75);
+  }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 64px;
+  }
+  .toc h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    margin-bottom: 28px;
+    color: var(--ink-mid);
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 48px;
+  }
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--ink-mid);
+    font-size: 14px;
+    transition: color 0.15s;
+  }
+  .toc-item:hover { color: var(--accent); }
+  .toc-num {
+    font-size: 11px;
+    color: var(--ink-light);
+    min-width: 22px;
+  }
+
+  /* ── MAIN ── */
+  .main { max-width: 840px; margin: 0 auto; padding: 0 64px 80px; }
+
+  /* ── SECTION ── */
+  .section {
+    padding-top: 64px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 48px;
+  }
+  .section:last-child { border-bottom: none; }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .section-num {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    min-width: 28px;
+  }
+  .section-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  /* ── INTRO PARAGRAPH ── */
+  .intro {
+    font-size: 16px;
+    color: var(--ink-mid);
+    line-height: 1.8;
+    margin-bottom: 32px;
+    padding-left: 32px;
+    border-left: 3px solid var(--accent);
+  }
+
+  p { margin-bottom: 16px; color: var(--ink-mid); }
+
+  /* ── FEATURE CARD ── */
+  .feature-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .feature-card.highlight {
+    border-left: 4px solid var(--accent);
+  }
+  .feature-card.new-feature {
+    border-left: 4px solid var(--blue);
+  }
+  .feature-card.innovative {
+    border-left: 4px solid var(--teal);
+  }
+  .feature-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .feature-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .badge {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 12px;
+    margin-top: 2px;
+  }
+  .badge-core { background: var(--accent-light); color: var(--accent); }
+  .badge-new  { background: var(--blue-light);   color: var(--blue); }
+  .badge-pioneer { background: var(--teal-light); color: var(--teal); }
+  .badge-integration { background: var(--amber-light); color: var(--amber); }
+  .badge-safety { background: var(--coral-light); color: var(--coral); }
+  .badge-hankyu { background: var(--purple-light); color: var(--purple); }
+
+  .feature-desc { color: var(--ink-mid); margin-bottom: 14px; }
+
+  .insight-box {
+    background: var(--surface);
+    border-radius: 4px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--ink-mid);
+    margin-top: 14px;
+    border-left: 2px solid var(--border);
+    line-height: 1.65;
+  }
+  .insight-box strong { color: var(--ink); font-weight: 500; }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 24px 0;
+  }
+  .compare-table th {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 10px 16px;
+    text-align: left;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .compare-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-mid);
+    vertical-align: top;
+  }
+  .compare-table tr:nth-child(even) td { background: var(--surface); }
+  .check { color: var(--teal); font-weight: 600; }
+  .cross { color: var(--coral); }
+  .partial { color: var(--amber); }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 24px 0;
+    overflow-x: auto;
+    margin: 24px 0;
+  }
+  .flow-step {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    text-align: center;
+    min-width: 110px;
+    flex-shrink: 0;
+  }
+  .flow-step .step-icon { font-size: 20px; margin-bottom: 4px; }
+  .flow-step .step-label { font-size: 11px; color: var(--ink-mid); line-height: 1.4; }
+  .flow-arrow {
+    color: var(--ink-light);
+    font-size: 20px;
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+  .flow-step.active {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .flow-step.active .step-label { color: rgba(255,255,255,0.75); }
+
+  /* ── BRAND GRID ── */
+  .brand-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .brand-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .brand-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .brand-tag  { font-size: 10px; color: var(--ink-light); margin-top: 2px; }
+
+  /* ── PRIORITY MATRIX ── */
+  .priority-matrix {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .matrix-quadrant {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+  }
+  .matrix-quadrant h4 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .matrix-quadrant.q1 h4 { color: var(--accent); }
+  .matrix-quadrant.q2 h4 { color: var(--blue); }
+  .matrix-quadrant.q3 h4 { color: var(--teal); }
+  .matrix-quadrant.q4 h4 { color: var(--ink-light); }
+  .matrix-list { list-style: none; }
+  .matrix-list li {
+    font-size: 12px;
+    color: var(--ink-mid);
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.4;
+  }
+  .matrix-list li:last-child { border-bottom: none; }
+
+  /* ── TIMELINE ── */
+  .timeline { margin: 28px 0; }
+  .phase {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+  .phase-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 48px;
+  }
+  .phase-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .phase-dot.p1 { background: var(--accent-light); color: var(--accent); }
+  .phase-dot.p2 { background: var(--blue-light);   color: var(--blue); }
+  .phase-dot.p3 { background: var(--teal-light);   color: var(--teal); }
+  .phase-dot.p4 { background: var(--purple-light); color: var(--purple); }
+  .phase-line {
+    width: 1px;
+    flex: 1;
+    background: var(--border);
+    margin-top: 4px;
+    min-height: 24px;
+  }
+  .phase-content {
+    flex: 1;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .phase-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .phase-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+  .phase-time {
+    font-size: 11px;
+    color: var(--ink-light);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .phase-items { list-style: none; }
+  .phase-items li {
+    font-size: 13px;
+    color: var(--ink-mid);
+    padding: 4px 0;
+    display: flex;
+    gap: 8px;
+  }
+  .phase-items li::before {
+    content: '→';
+    color: var(--ink-light);
+    flex-shrink: 0;
+  }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin: 24px 0;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .callout.pioneer {
+    background: var(--teal-light);
+    border: 1px solid #b0d9d0;
+    color: var(--teal);
+  }
+  .callout.note {
+    background: var(--amber-light);
+    border: 1px solid #dfc99a;
+    color: var(--amber);
+  }
+  .callout strong { font-weight: 600; }
+
+  /* ── METRIC STRIP ── */
+  .metric-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .metric {
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 16px;
+    text-align: center;
+  }
+  .metric-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--ink);
+    display: block;
+    line-height: 1;
+  }
+  .metric-label {
+    font-size: 11px;
+    color: var(--ink-light);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.4);
+    padding: 32px 64px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer strong { color: rgba(255,255,255,0.7); }
+
+  /* print */
+  @media print {
+    .cover { background: #1a1a18 !important; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ COVER ═══════════ -->
+<div class="cover">
+  <div class="cover-tag">Confidential Product Strategy Document</div>
+  <h1>AI Travel Itinerary Platform</h1>
+  <p class="cover-sub">A comprehensive feature development plan for integrating an AI-powered itinerary engine into Hankyu Travel International's digital ecosystem — spanning domestic and international travel, five sub-brands, and cruise offerings.</p>
+  <div class="cover-meta">
+    <div class="cover-meta-item"><label>Prepared for</label><span>Hankyu Travel International</span></div>
+    <div class="cover-meta-item"><label>Scope</label><span>Full Platform Development</span></div>
+    <div class="cover-meta-item"><label>Version</label><span>1.0 — June 2026</span></div>
+    <div class="cover-meta-item"><label>Features Covered</label><span>20 Core + 10 Proposed</span></div>
+  </div>
+</div>
+
+<!-- ═══════════ TOC ═══════════ -->
+<div class="toc">
+  <h2>Contents</h2>
+  <div class="toc-grid">
+    <a href="#context" class="toc-item"><span class="toc-num">01</span> Platform Context &amp; Hankyu Fit</a>
+    <a href="#competitive" class="toc-item"><span class="toc-num">02</span> Competitive Landscape</a>
+    <a href="#onboarding" class="toc-item"><span class="toc-num">03</span> User Onboarding Engine</a>
+    <a href="#ai-engine" class="toc-item"><span class="toc-num">04</span> AI Itinerary Generation</a>
+    <a href="#map" class="toc-item"><span class="toc-num">05</span> Map Integration</a>
+    <a href="#collaborative" class="toc-item"><span class="toc-num">06</span> Collaborative Planning</a>
+    <a href="#booking" class="toc-item"><span class="toc-num">07</span> Booking Engine Integration</a>
+    <a href="#realtime" class="toc-item"><span class="toc-num">08</span> Real-Time Dynamic Updates</a>
+    <a href="#cost" class="toc-item"><span class="toc-num">09</span> Cost Estimation &amp; Budget Tracking</a>
+    <a href="#alerts" class="toc-item"><span class="toc-num">10</span> WhatsApp &amp; SMS Alerts</a>
+    <a href="#concierge" class="toc-item"><span class="toc-num">11</span> Location-Based AI Concierge</a>
+    <a href="#proposed" class="toc-item"><span class="toc-num">12</span> Proposed Additional Features</a>
+    <a href="#hankyu-unique" class="toc-item"><span class="toc-num">13</span> Hankyu-Specific Differentiators</a>
+    <a href="#roadmap" class="toc-item"><span class="toc-num">14</span> Development Roadmap</a>
+  </div>
+</div>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<div class="main">
+
+  <!-- 01 CONTEXT -->
+  <div class="section" id="context">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>Platform Context &amp; Hankyu Fit</h2>
+    </div>
+    <p class="intro">Hankyu Travel International operates one of Japan's most structured travel ecosystems — four product categories, five consumer sub-brands, and over 102,000 domestic tour packages. The proposed AI itinerary platform must not only generate travel plans but integrate deeply into this existing infrastructure.</p>
+
+    <p>Hankyu's product catalogue is exceptionally rich in search dimensions: transportation mode (bus, train, flight, ship), accommodation grade (ryokan to 5-star), departure region, theme (48 sub-categories), conductor accompaniment, and room occupancy. This is simultaneously an opportunity and a design challenge — the platform must simplify this complexity for end users while leveraging it as a backend differentiator.</p>
+
+    <p>The five sub-brands target distinct demographic segments. The AI platform must be brand-aware — an itinerary generated for a <em>Royal Collection</em> traveler (UHNWI, private jet) looks and behaves very differently from one generated for a <em>Trapics</em> family group. This cross-brand dimension is unique to Hankyu and has no parallel in generic AI travel tools.</p>
+
+    <div class="brand-grid">
+      <div class="brand-card"><div class="brand-name">Trapics</div><div class="brand-tag">Value / Families</div></div>
+      <div class="brand-card"><div class="brand-name">Crystal Heart</div><div class="brand-tag">Senior / Luxury</div></div>
+      <div class="brand-card"><div class="brand-name">e-very</div><div class="brand-tag">Solo / Indie</div></div>
+      <div class="brand-card"><div class="brand-name">Friend Tour</div><div class="brand-tag">Cultural</div></div>
+      <div class="brand-card"><div class="brand-name">Royal Collection</div><div class="brand-tag">UHNWI / Bespoke</div></div>
+    </div>
+
+    <div class="insight-box">
+      <strong>Key architectural implication:</strong> The AI engine must support five personas with different output styles, budget assumptions, pacing preferences, and booking pathways. Ideally, users don't "choose a brand" — the AI infers the correct brand from their onboarding profile and routes them transparently.
+    </div>
+  </div>
+
+  <!-- 02 COMPETITIVE -->
+  <div class="section" id="competitive">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>Competitive Landscape</h2>
+    </div>
+    <p class="intro">The AI travel planning space has matured rapidly in 2024–2026. Understanding where existing platforms fall short shapes the opportunity for Hankyu's platform to lead rather than follow.</p>
+
+    <div class="metric-strip">
+      <div class="metric"><span class="metric-value">42%</span><div class="metric-label">travelers used AI for trip planning in 2025</div></div>
+      <div class="metric"><span class="metric-value">57%</span><div class="metric-label">of millennials use AI planning tools</div></div>
+      <div class="metric"><span class="metric-value">70–80%</span><div class="metric-label">of Guide.ai users are Gen X / Boomers</div></div>
+      <div class="metric"><span class="metric-value">20%</span><div class="metric-label">Delta flights to be AI-priced by end of 2025</div></div>
+    </div>
+
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>ChatGPT/Perplexity</th>
+          <th>Layla / TripPlanner.ai</th>
+          <th>Wanderlog</th>
+          <th>Guide (Red Ventures)</th>
+          <th>Hankyu (Proposed)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>AI Itinerary Generation</td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="partial">Partial</td>
+          <td class="check">✓</td>
+          <td class="check">✓ + Brand-aware</td>
+        </tr>
+        <tr>
+          <td>Booking Integration</td>
+          <td class="cross">✗ via plugins only</td>
+          <td class="partial">Partial</td>
+          <td class="cross">✗</td>
+          <td class="check">✓</td>
+          <td class="check">✓ Native (102k+ tours)</td>
+        </tr>
+        <tr>
+          <td>Real Collaborative Planning</td>
+          <td class="cross">✗</td>
+          <td class="check">✓ basic</td>
+          <td class="check">✓ basic</td>
+          <td class="check">✓</td>
+          <td class="check">✓ + Group vote</td>
+        </tr>
+        <tr>
+          <td>Offline Access</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="partial">Partial</td>
+          <td class="cross">✗</td>
+          <td class="check">✓ Full offline</td>
+        </tr>
+        <tr>
+          <td>Real-time Disruption Updates</td>
+          <td class="cross">✗</td>
+          <td class="partial">Weather only</td>
+          <td class="cross">✗</td>
+          <td class="partial">Partial</td>
+          <td class="check">✓ + Geopolitical</td>
+        </tr>
+        <tr>
+          <td>Cruise-Specific Planning</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="check">✓ (Pioneer)</td>
+        </tr>
+        <tr>
+          <td>Multi-Brand Routing</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="check">✓ (Pioneer)</td>
+        </tr>
+        <tr>
+          <td>SMS/WhatsApp Trip Alerts</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="partial">Email only</td>
+          <td class="check">✓</td>
+        </tr>
+        <tr>
+          <td>On-trip AI Concierge</td>
+          <td class="check">✓ (generic)</td>
+          <td class="partial">Partial</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="check">✓ Hankyu-context aware</td>
+        </tr>
+        <tr>
+          <td>Expense Tracking</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="partial">Manual only</td>
+          <td class="cross">✗</td>
+          <td class="check">✓ Smart + AI</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout pioneer">
+      <strong>Competitive insight:</strong> Most AI travel platforms are generic-first — they plan any trip for anyone, then bolt on bookings. Hankyu's advantage is the opposite: a deep, proprietary inventory first, with AI as the planning layer on top. This is structurally superior for conversion and differentiation.
+    </div>
+  </div>
+
+  <!-- 03 ONBOARDING -->
+  <div class="section" id="onboarding">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>User Onboarding Engine</h2>
+    </div>
+    <p class="intro">The onboarding phase is where the AI gathers the signals it needs to generate a personalised itinerary. Done well, it feels like a friendly conversation, not a form. Done poorly, it abandons users before they see value.</p>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">Conversational Preference Capture</div>
+        <span class="badge badge-core">Core Feature</span>
+      </div>
+      <p class="feature-desc">Instead of presenting users with Hankyu's full search apparatus (which spans 48 themes, 9 departure regions, 5 transport modes, and conductor types), the onboarding should use a 5–7 step guided conversation. The AI asks natural questions: "Are you travelling solo or with others?", "Do you prefer a guided tour with a conductor, or exploring independently?", "What matters more — comfort or adventure?"</p>
+      <div class="insight-box">
+        <strong>Industry context:</strong> Platforms like Wonderplan and Layla use linear forms with 4–6 fields. None have adopted a fully conversational onboarding that maps answers to complex backend filters. Hankyu's 48-category theme taxonomy makes this especially valuable — users don't know what "Flowers/Nature/Hot Springs (12)" means, but they will say "I want to relax somewhere beautiful."
+      </div>
+    </div>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">Smart Brand Routing (Invisible)</div>
+        <span class="badge badge-hankyu">Hankyu-Exclusive</span>
+      </div>
+      <p class="feature-desc">Based on onboarding answers, the system silently routes the user to the most appropriate sub-brand experience (Trapics, Crystal Heart, e-very, Friend Tour, or Royal Collection) and adjusts all subsequent recommendations, pricing tiers, and UI presentation accordingly. The user never sees a "choose your brand" screen.</p>
+      <div class="insight-box">
+        <strong>Why this matters:</strong> No existing AI travel platform operates across multiple product tiers in this way. This is a Hankyu-exclusive differentiator. A Crystal Heart user (senior couple seeking luxury) and a Trapics user (family, budget) both land on the same website URL but experience entirely different AI outputs, accommodation suggestions, and tour pacing.
+      </div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">Returning User Memory</div>
+        <span class="badge badge-new">Enhanced</span>
+      </div>
+      <p class="feature-desc">For returning users, the platform remembers past destinations, accommodation preferences (hotel vs ryokan), conductor preference, and seasonal travel patterns. Instead of starting from scratch, the AI opens with: "Welcome back. Based on your Kyoto trip last spring, shall we explore somewhere in a similar spirit — or try something different this time?"</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">Group Composition Profiling</div>
+        <span class="badge badge-new">Enhanced</span>
+      </div>
+      <p class="feature-desc">For group bookings (a major segment of Hankyu's domestic business, reflected in the "number of occupancies per room" filter spanning 1–5 people), the onboarding collects each traveler's mobility, dietary, and interest preferences and uses them to generate a consensus itinerary — similar to how Howbout uses voting, but with AI-mediated compromise instead of manual negotiation.</p>
+    </div>
+  </div>
+
+  <!-- 04 AI ENGINE -->
+  <div class="section" id="ai-engine">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>AI Itinerary Generation Engine</h2>
+    </div>
+    <p class="intro">The core engine translates user preferences into a day-by-day travel plan, drawing on Hankyu's live inventory of tours, hotels, and packages. This is where the platform's value is most visible — and most difficult to build well.</p>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">Inventory-Native Generation</div>
+        <span class="badge badge-core">Core Feature</span>
+      </div>
+      <p class="feature-desc">Unlike generic AI planners that generate aspirational itineraries with no booking connection, Hankyu's engine generates itineraries directly from available inventory. Every day of the plan is grounded in a real, bookable Hankyu tour or package. The AI never suggests something that cannot be booked immediately.</p>
+      <div class="insight-box">
+        <strong>Technical flow:</strong> (1) Parse user preferences from onboarding → (2) Query Hankyu tour/package API for matching results → (3) Use AI to compose a coherent multi-day narrative from matching inventory → (4) Present as a visual itinerary with one-click booking. This is the reverse of how most AI planners work, which generate first and hope something is bookable.
+      </div>
+    </div>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">Multi-Modal Package Intelligence</div>
+        <span class="badge badge-core">Core Feature</span>
+      </div>
+      <p class="feature-desc">Hankyu's three domestic dynamic package types (Flight+Hotel, Bus+Hotel, JR+Hotel) and four international options must be understood by the AI as components, not fixed products. The engine should be able to mix, for example, a JR outbound leg with a bus return, or suggest a cruise segment within a longer overland trip. No current AI planner does cross-modal dynamic stitching at this level.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">Pacing &amp; Rest Intelligence</div>
+        <span class="badge badge-new">Enhanced</span>
+      </div>
+      <p class="feature-desc">The AI understands that a Crystal Heart senior traveler needs a slower pace (max 2 major attractions per day, rest periods, proximity to accommodation by 7pm), while a Trapics family group may have children who need breaks midday. The itinerary structure adapts to demographic — not just to stated preferences, but to the brand persona's implicit expectations.</p>
+      <div class="insight-box">
+        <strong>Industry gap:</strong> Most AI trip planners optimise for density — more attractions per day scores higher. No platform has implemented demographic-aware pacing as a first-class concern. This is particularly important for Hankyu's Crystal Heart and Trapics segments, which have the most distinct pacing needs.
+      </div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">Cruise-Aware Itinerary Building</div>
+        <span class="badge badge-hankyu">Hankyu-Exclusive</span>
+      </div>
+      <p class="feature-desc">Hankyu's cruise offering (domestic: 348 options, international: 1,626 options) is entirely absent from every existing AI travel planning platform. The engine must understand cruise-specific constraints: port arrival and departure windows, shore excursion time limits, embarkation/disembarkation logistics, and the distinction between conductor-accompanied vs local-guide cruise tours.</p>
+      <div class="insight-box">
+        <strong>Pioneer opportunity:</strong> No AI itinerary tool — not Layla, Wanderlog, Guide, or any specialist — has built cruise-native AI planning. Hankyu could be the first, and the 1,626 international cruise options provide unmatched depth.
+      </div>
+    </div>
+  </div>
+
+  <!-- 05 MAP -->
+  <div class="section" id="map">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2>Map Integration</h2>
+    </div>
+    <p class="intro">Map integration is now a standard feature on platforms like Wanderlog and MiTravel, but the quality and depth of implementation varies enormously. Hankyu's map layer should do more than display pins.</p>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">Journey Arc Visualisation</div>
+        <span class="badge badge-core">Core Feature</span>
+      </div>
+      <p class="feature-desc">The map should visually tell the story of the trip — showing the route as a journey arc, not just disconnected pins. Each day has a distinct colour. Transportation segments (bullet train, bus, flight leg, cruise route) are shown as styled path types. The traveler can see at a glance whether the trip flows logically, whether there's unnecessary backtracking, and how the days connect geographically.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">Cruise Route Mapping</div>
+        <span class="badge badge-hankyu">Hankyu-Exclusive</span>
+      </div>
+      <p class="feature-desc">For cruise itineraries, the map renders the actual ship route with port stops, showing dwell time at each port and the at-sea segments. Shore excursions appear as branching sub-routes from each port. This type of cruise-specific map visualisation does not exist in any current AI travel platform.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">Offline Map Caching</div>
+        <span class="badge badge-new">Enhanced</span>
+      </div>
+      <p class="feature-desc">Before departure, the user downloads their itinerary's map tiles for offline use. This covers the walking radius around each hotel, transit routes, and the day's attraction cluster. Critical for Japan's rural destinations and cruise ports where data connectivity is unreliable.</p>
+    </div>
+  </div>
+
+  <!-- 06 COLLABORATIVE -->
+  <div class="section" id="collaborative">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2>Collaborative Planning &amp; Sharing</h2>
+    </div>
+    <p class="intro">Collaborative itinerary planning is one of the fastest-evolving areas in travel tech. Most current tools offer basic "share a link" functionality. The opportunity here — especially for Hankyu's group and family segments — is much richer.</p>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">Real-Time Multi-User Editing</div>
+        <span class="badge badge-core">Core Feature</span>
+      </div>
+      <p class="feature-desc">Multiple travelers can view and edit the same itinerary simultaneously, with changes reflected in real time (similar to Google Docs for travel plans). Each collaborator sees who else is active, which day they're viewing, and what changes they're making. This is currently available in basic form at Layla and Wanderlog, but not at the depth Hankyu's group tours require.</p>
+    </div>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">AI-Mediated Group Decision Making</div>
+        <span class="badge badge-pioneer">Pioneer Feature</span>
+      </div>
+      <p class="feature-desc">When group members disagree on a destination, activity, or hotel, the AI steps in as a mediator. It presents a structured "group vote" option for binary decisions (this ryokan vs that hotel), and for more complex conflicts (one member wants history/culture, another wants beach/leisure), it proposes a synthesised itinerary that honours both preferences on different days. This is entirely absent from all current AI travel platforms.</p>
+      <div class="insight-box">
+        <strong>Why this hasn't been built yet:</strong> It requires the AI to understand individual preference profiles within a group context and generate compromise solutions — not just present options. The closest existing feature is PlanHarmony's simple voting, but that's manual and doesn't involve AI synthesis.
+      </div>
+    </div>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">Save, Export &amp; Offline Access</div>
+        <span class="badge badge-core">Core Feature</span>
+      </div>
+      <p class="feature-desc">Users can save their itinerary in multiple formats: a beautifully designed PDF (branded to the relevant Hankyu sub-brand), an offline mobile app version with map access, a shareable web link with permission controls (view-only or edit), and a calendar export (Google Calendar / iCal). The PDF format should be brand-specific — a Royal Collection PDF looks nothing like a Trapics PDF.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">Travel Journal Integration</div>
+        <span class="badge badge-new">Enhanced</span>
+      </div>
+      <p class="feature-desc">During and after the trip, the platform becomes a travel journal — travelers can attach photos, notes, and ratings to each itinerary day. The AI generates a narrative "trip summary" from these entries, suitable for sharing. Platforms like Stippl offer this, but without the pre-trip → active-trip → post-trip continuity that Hankyu can provide.</p>
+    </div>
+  </div>
+
+  <!-- 07 BOOKING -->
+  <div class="section" id="booking">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2>Booking Engine Integration</h2>
+    </div>
+    <p class="intro">Booking integration is where most AI travel platforms fail. Hankyu's structural advantage — owning its own tour and hotel inventory — means this can be done natively rather than via third-party redirect.</p>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">One-Click Itinerary Booking</div>
+        <span class="badge badge-core">Core Feature</span>
+      </div>
+      <p class="feature-desc">After generating the itinerary, every component (tour, hotel, transport leg) should be bookable in a single checkout flow. The user does not need to navigate back to the main Hankyu booking system — the AI platform passes all selected inventory to the cart automatically. Availability is checked in real time during itinerary generation, so the user is never shown options that have sold out.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">Dynamic Package Auto-Assembly</div>
+        <span class="badge badge-hankyu">Hankyu-Exclusive</span>
+      </div>
+      <p class="feature-desc">Using Hankyu's three dynamic package types (Flight+Hotel, Bus+Hotel, JR+Hotel), the AI can auto-assemble bespoke packages from itinerary components — potentially triggering early-bird discount logic (shown in the "Add conditions" section of the booking UI) where applicable. Users see the package price versus individual component pricing, with the AI highlighting savings.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">International Flight Redirect (Skygate)</div>
+        <span class="badge badge-integration">Integration</span>
+      </div>
+      <p class="feature-desc">For international travel, the platform must integrate with Hankyu's Skygate partnership (hankyu-travel.com's international flights redirect to skygate.co.jp). The AI itinerary should generate a pre-filled Skygate search with the correct departure/return dates, passenger count, and airport codes — not merely a generic link.</p>
+    </div>
+  </div>
+
+  <!-- 08 REAL-TIME -->
+  <div class="section" id="realtime">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2>Real-Time Dynamic Updates</h2>
+    </div>
+    <p class="intro">A static itinerary is a document. A dynamic itinerary is a live travel companion. The distinction is everything for in-trip utility.</p>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">Weather-Aware Itinerary Adjustment</div>
+        <span class="badge badge-core">Core Feature</span>
+      </div>
+      <p class="feature-desc">72 hours before each activity, the system checks weather forecasts. If rain is expected during an outdoor activity (cherry blossom viewing, a hiking segment, a beach day), the AI proactively suggests rescheduling or swapping to a suitable indoor alternative from the available inventory. The user receives a push notification with the proposed change and can accept or dismiss it.</p>
+    </div>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">Geopolitical &amp; Safety Monitoring</div>
+        <span class="badge badge-pioneer">Pioneer Feature</span>
+      </div>
+      <p class="feature-desc">For international itineraries, the platform monitors travel advisories, civil unrest events, strike actions (airline/rail), and natural disaster alerts from official government sources. If a destination status changes after booking, the user is notified immediately with a plain-language summary of the situation and a set of rerouting options generated by the AI. No current AI travel platform offers this for automatically booked itineraries.</p>
+      <div class="insight-box">
+        <strong>Implementation note:</strong> This requires integration with data sources such as MOFA (Japan's Ministry of Foreign Affairs travel alerts), individual country advisory services, and real-time news APIs with location tagging. The AI must distinguish significant safety events from routine political noise — a low threshold here would create alert fatigue.
+      </div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">Transport Disruption &amp; Rebooking</div>
+        <span class="badge badge-new">Enhanced</span>
+      </div>
+      <p class="feature-desc">Flight cancellations, JR delays, and typhoon-related closures are common in Japan's domestic travel context. When a transport disruption affects the itinerary, the system detects the impact on downstream segments and presents alternative options — automatically rebooking where possible through Hankyu's existing relationships with JR and airline partners, or flagging for customer service action.</p>
+    </div>
+  </div>
+
+  <!-- 09 COST -->
+  <div class="section" id="cost">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <h2>Cost Estimation &amp; Smart Budget Tracking</h2>
+    </div>
+    <p class="intro">Budget transparency is one of the most requested features in travel planning and one of the least well-implemented. Hankyu's platform should make cost completely legible — before, during, and after the trip.</p>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">Pre-Trip Cost Breakdown</div>
+        <span class="badge badge-core">Core Feature</span>
+      </div>
+      <p class="feature-desc">At itinerary generation, the platform shows a full cost breakdown: transportation, accommodation, tour fees, estimated meals (by category: convenience store, casual restaurant, kaiseki — calibrated to the destination and brand tier), attraction entrance fees, and a buffer estimate for miscellaneous expenses. Total cost is shown per person and as a group total, with a toggle between JPY and the user's home currency.</p>
+      <div class="insight-box">
+        <strong>Existing platforms:</strong> Wonderplan shows real-time budget as the user builds the itinerary. iMean.ai integrates cost into the planning flow. However, none include meal cost estimation by destination (Tokyo fine dining vs rural Tohoku is a dramatic difference) or differentiate by brand tier. Hankyu can do both.
+      </div>
+    </div>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">On-Trip Expense Tracking</div>
+        <span class="badge badge-core">Core Feature</span>
+      </div>
+      <p class="feature-desc">During the trip, travelers log actual expenses against the itinerary's budget estimate. The interface is minimal — a category tap (Food / Transport / Shopping / Other) and an amount. The AI compares actual vs projected spend and alerts the user if they're tracking to overspend before it becomes a problem. For group trips, expenses can be split between travelers with the final reconciliation exportable to Splitwise or a simple PDF.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">AI Savings Recommendations</div>
+        <span class="badge badge-pioneer">Pioneer Feature</span>
+      </div>
+      <p class="feature-desc">If the user's selected itinerary exceeds their stated budget, the AI doesn't just tell them — it proposes specific swaps. "Switching from the Kyoto 5-star ryokan to this well-reviewed 3-star inn saves ¥18,000 and is 400m closer to the Fushimi Inari trail." These are real alternatives from inventory, not generic advice. No current platform offers AI-generated budget-optimisation suggestions tied to live inventory pricing.</p>
+    </div>
+  </div>
+
+  <!-- 10 ALERTS -->
+  <div class="section" id="alerts">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <h2>WhatsApp &amp; SMS Alerts</h2>
+    </div>
+    <p class="intro">Push notifications require app installation. Email gets buried. WhatsApp and SMS cut through — and they're especially critical for travelers who are already in-destination.</p>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">Multi-Channel Trip Communication</div>
+        <span class="badge badge-core">Core Feature</span>
+      </div>
+      <p class="feature-desc">The platform sends time-sensitive communications via WhatsApp (preferred internationally) or SMS (fallback). These include: day-before itinerary briefings, weather-triggered activity swap suggestions, transport delay notifications, check-in reminders (with confirmation numbers pre-loaded), and budget alerts. Messages are written in the user's preferred language.</p>
+      <div class="insight-box">
+        <strong>Industry context:</strong> No AI travel platform currently offers WhatsApp-based itinerary alerts. Email alerts exist (Guide, TripIt), and TripIt offers gate change push notifications. The WhatsApp channel is particularly relevant for Hankyu's international traveler segment and for Southeast Asian markets where WhatsApp penetration is high.
+      </div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">Group Broadcast Mode</div>
+        <span class="badge badge-new">Enhanced</span>
+      </div>
+      <p class="feature-desc">For group tours, the tour conductor or organiser can send broadcast messages to all participants via the platform — "Bus departs from hotel lobby in 30 minutes" — without needing a separate group chat. Responses (confirmations, questions) are aggregated back to the organiser's dashboard. This removes the chaos of group WhatsApp chats during tours.</p>
+    </div>
+  </div>
+
+  <!-- 11 CONCIERGE -->
+  <div class="section" id="concierge">
+    <div class="section-header">
+      <span class="section-num">11</span>
+      <h2>Location-Based AI Concierge</h2>
+    </div>
+    <p class="intro">The shift from pre-trip planning tool to in-trip companion is where the platform delivers its highest moment-by-moment value. The AI concierge should know where the traveler is, what's in the itinerary, and what's immediately around them.</p>
+
+    <div class="feature-card highlight">
+      <div class="feature-top">
+        <div class="feature-title">Context-Aware On-Location Queries</div>
+        <span class="badge badge-core">Core Feature</span>
+      </div>
+      <p class="feature-desc">The traveler can ask natural-language questions and the AI answers with awareness of their current location, their itinerary context, and their brand profile. "What's the nearest coffee shop?" surfaces options within walking distance. "What's this building?" triggers an AR-adjacent description of the landmark they're facing. "We finished early — what can we do in the next 2 hours?" generates inventory-backed suggestions for activities that fit the time window, budget remaining, and current location.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">Ryokan &amp; Hotel Briefing Mode</div>
+        <span class="badge badge-hankyu">Hankyu-Exclusive</span>
+      </div>
+      <p class="feature-desc">When the traveler arrives at a Hankyu-partnered ryokan or hotel, the concierge activates a "property briefing" — check-in time, room type, onsen hours, dinner reservation time, breakfast style, and the property's house rules translated into the user's language. For ryokan specifically (a major component of Hankyu's domestic product), first-time guests often find the etiquette unfamiliar. The AI proactively explains customs without the traveler needing to ask.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-top">
+        <div class="feature-title">Conductor Communication Bridge</div>
+        <span class="badge badge-hankyu">Hankyu-Exclusive</span>
+      </div>
+      <p class="feature-desc">For tours with a Hankyu conductor, the concierge connects to the conductor's briefing schedule. The app shows the day's tour agenda, meeting point, and conductor contact details. If the traveler gets separated, the AI provides step-by-step directions back to the group, or facilitates a message to the conductor through the platform. This bridges the conductor-accompanied tour experience with digital self-service.</p>
+    </div>
+  </div>
+
+  <!-- 12 PROPOSED -->
+  <div class="section" id="proposed">
+    <div class="section-header">
+      <span class="section-num">12</span>
+      <h2>Proposed Additional Features</h2>
+    </div>
+    <p class="intro">Beyond the ten features specified in the brief, the following capabilities would meaningfully differentiate Hankyu's platform — based on gaps observed in the current competitive landscape and unique opportunities created by Hankyu's product architecture.</p>
+
+    <div class="feature-card innovative">
+      <div class="feature-top">
+        <div class="feature-title">AI Trip Carbon Footprint Estimator</div>
+        <span class="badge badge-pioneer">Pioneer Feature</span>
+      </div>
+      <p class="feature-desc">At itinerary generation, the platform calculates an estimated carbon footprint for the trip based on transport choices. It presents a lower-carbon alternative (e.g., bullet train vs domestic flight) with the CO₂ difference quantified and, where available, a carbon offset purchasing option. Hankyu's multi-modal transport options (bus, train, ship, air) make this comparison uniquely feasible.</p>
+      <div class="insight-box">
+        <strong>Market timing:</strong> Carbon-smart routing is emerging as a traveler concern — Tripadvisor introduced CO₂ estimates for hotels in 2023. No AI itinerary platform has integrated carbon into the planning flow as a decision factor.
+      </div>
+    </div>
+
+    <div class="feature-card innovative">
+      <div class="feature-top">
+        <div class="feature-title">Multilingual AI — Japanese-First Interaction</div>
+        <span class="badge badge-hankyu">Hankyu-Exclusive</span>
+      </div>
+      <p class="feature-desc">Hankyu's primary user base is Japanese-speaking, yet nearly all AI travel platforms are English-first with Japanese as an afterthought. The platform should be natively bilingual (Japanese / English) throughout — AI responses, itinerary documents, WhatsApp alerts, and the concierge interface all default to Japanese for domestic users and switch contextually for international visitors booking Japan inbound tours.</p>
+    </div>
+
+    <div class="feature-card innovative">
+      <div class="feature-top">
+        <div class="feature-title">Theme-Deep Itinerary Specialisation</div>
+        <span class="badge badge-hankyu">Hankyu-Exclusive</span>
+      </div>
+      <p class="feature-desc">Hankyu's 48-category theme taxonomy (pilgrimage routes, gourmet tours, sports spectatorship, historical exploration) is far richer than any AI planner's generic category filters. The platform should generate themed itineraries with depth — a "Historical Exploration" trip doesn't just visit famous sites, it provides contextual AI narration at each location, suggests relevant museum exhibitions happening during the travel dates, and connects to Hankyu's existing "Theme &amp; Purpose Travel" product line.</p>
+    </div>
+
+    <div class="feature-card innovative">
+      <div class="feature-top">
+        <div class="feature-title">Loyalty &amp; Points Integration</div>
+        <span class="badge badge-new">Enhanced</span>
+      </div>
+      <p class="feature-desc">If Hankyu operates or partners with a loyalty programme (or the Hankyu department store points ecosystem), the itinerary platform should surface points-earning opportunities, redeemable rewards, and partner benefits during itinerary generation and booking. This is a standard feature in airline booking but absent from AI travel platforms as a planning-layer feature.</p>
+    </div>
+
+    <div class="feature-card innovative">
+      <div class="feature-top">
+        <div class="feature-title">Seasonal Intelligence Layer</div>
+        <span class="badge badge-new">Enhanced</span>
+      </div>
+      <p class="feature-desc">Japan's domestic tourism is intensely seasonal — cherry blossom, momiji (autumn leaves), summer festivals, winter snow. The AI should not just factor season into recommendations but proactively warn against over-crowded peak periods (Golden Week, Obon) and suggest less-crowded alternatives that still deliver the seasonal experience. This is contextual knowledge that generic AI planners lack and Hankyu's tour data can provide.</p>
+    </div>
+
+    <div class="feature-card innovative">
+      <div class="feature-top">
+        <div class="feature-title">Accessibility-First Planning Mode</div>
+        <span class="badge badge-pioneer">Pioneer Feature</span>
+      </div>
+      <p class="feature-desc">A dedicated accessibility mode during onboarding captures mobility requirements (wheelchair, walking aid, stair limitation), dietary restrictions, and sensory needs. The AI then filters and generates an itinerary where every element — hotel lift access, attraction ramp availability, walking distances between sites, accessible toilet proximity — is explicitly verified. This mode is especially relevant for Hankyu's Crystal Heart segment (senior travelers) and is entirely absent from current AI travel platforms.</p>
+    </div>
+
+    <div class="feature-card innovative">
+      <div class="feature-top">
+        <div class="feature-title">Post-Trip Recommendation Engine</div>
+        <span class="badge badge-new">Enhanced</span>
+      </div>
+      <p class="feature-desc">After the trip ends, the platform analyses the expense data, journal entries, and completed itinerary to generate a personalised "What's next" recommendation — surfacing Hankyu tours that build on the traveler's demonstrated interests. A traveler who lingered longest at historical sites and rated the ryokan stay 5 stars is shown Crystal Heart cultural tours and premium ryokan packages. This creates a retention loop that no current AI travel platform has built systematically.</p>
+    </div>
+
+    <div class="feature-card innovative">
+      <div class="feature-top">
+        <div class="feature-title">AI-Powered Packing List Generator</div>
+        <span class="badge badge-new">Enhanced</span>
+      </div>
+      <p class="feature-desc">Based on the finalised itinerary (destinations, activities, accommodation types, season, duration), the AI generates a personalised packing list. For a ryokan stay, it notes that yukata are provided. For a hiking day, it specifies trail footwear. For a cruise, it covers formal dinner attire. Simple to implement, high perceived value, and absent from most AI travel tools.</p>
+    </div>
+
+    <div class="feature-card innovative">
+      <div class="feature-top">
+        <div class="feature-title">Smart Check-In Automation</div>
+        <span class="badge badge-integration">Integration</span>
+      </div>
+      <p class="feature-desc">The day before each accommodation, the platform sends the user's booking confirmation number, hotel address, check-in time, and estimated travel time from their current location. Where hotels support digital check-in, the platform deep-links to the hotel's own process. For ryokan (where check-in involves personal service interactions), the AI briefs the traveler on expected etiquette and what to bring to the desk.</p>
+    </div>
+
+    <div class="feature-card innovative">
+      <div class="feature-top">
+        <div class="feature-title">Tour Conductor AI Briefing Tool</div>
+        <span class="badge badge-hankyu">Hankyu-Exclusive</span>
+      </div>
+      <p class="feature-desc">This is a B2B-facing feature for Hankyu's internal conductor team. Before each tour, the conductor receives an AI-generated briefing: group composition summary (ages, mobility notes, languages, dietary requirements), weather forecast for each day, updated transport status, and any flagged participant concerns. The conductor can update the live itinerary from their device, with changes pushed to all traveler apps instantly. No consumer AI platform has a companion B2B tour-operator layer.</p>
+    </div>
+  </div>
+
+  <!-- 13 HANKYU UNIQUE -->
+  <div class="section" id="hankyu-unique">
+    <div class="section-header">
+      <span class="section-num">13</span>
+      <h2>Hankyu-Specific Differentiators</h2>
+    </div>
+    <p class="intro">Synthesising the features above, these are the capabilities that would make Hankyu's platform structurally distinct — not just a better version of existing tools, but a different category of product.</p>
+
+    <div class="callout pioneer">
+      <strong>The five things no competitor can replicate:</strong><br><br>
+      <strong>1. Inventory-native generation.</strong> Hankyu has 102,000+ live domestic tours and one of Japan's largest travel inventories. AI-generated itineraries that pull from real, bookable inventory — not aspirational suggestions — cannot be replicated by a generic AI tool.<br><br>
+      <strong>2. Five-brand AI persona routing.</strong> The automatic detection and silent routing of users to the appropriate brand experience (Trapics through Royal Collection) is entirely novel. No competitor operates multiple product tiers under a single AI planning interface.<br><br>
+      <strong>3. Cruise-native AI planning.</strong> Hankyu's 1,626 international cruise options and domestic cruise fleet are completely unaddressed by any AI travel platform. Building cruise-native itinerary generation — with port windows, shore excursion timing, and ship-specific filters — is a category first.<br><br>
+      <strong>4. Conductor-connected experience.</strong> Hankyu's distinctive conductor accompaniment model (tour conductor / local guide / not accompany) creates a platform feature no generic tool can offer — digital integration between the conductor and the traveler's live itinerary.<br><br>
+      <strong>5. Japan-deep seasonal and cultural intelligence.</strong> The 48-category theme taxonomy, ryokan etiquette briefings, seasonal crowding intelligence, and Japanese-first language design reflect cultural depth that Western-built AI tools have not invested in.
+    </div>
+  </div>
+
+  <!-- 14 ROADMAP -->
+  <div class="section" id="roadmap">
+    <div class="section-header">
+      <span class="section-num">14</span>
+      <h2>Development Roadmap</h2>
+    </div>
+    <p class="intro">Features are prioritised by impact–effort matrix. Phase 1 delivers the core user value proposition; later phases build the differentiation layer that competitors cannot easily replicate.</p>
+
+    <div class="priority-matrix">
+      <div class="matrix-quadrant q1">
+        <h4>Phase 1 — Ship First</h4>
+        <ul class="matrix-list">
+          <li>Conversational onboarding</li>
+          <li>Inventory-native AI generation</li>
+          <li>Map integration (journey arc)</li>
+          <li>One-click booking</li>
+          <li>Pre-trip cost breakdown</li>
+          <li>PDF export + share link</li>
+          <li>Weather-aware adjustments</li>
+        </ul>
+      </div>
+      <div class="matrix-quadrant q2">
+        <h4>Phase 2 — Differentiate</h4>
+        <ul class="matrix-list">
+          <li>Brand-aware persona routing</li>
+          <li>Real-time collaborative editing</li>
+          <li>On-trip expense tracking</li>
+          <li>WhatsApp / SMS alerts</li>
+          <li>Location-based concierge</li>
+          <li>Geopolitical safety monitoring</li>
+          <li>Offline map caching</li>
+        </ul>
+      </div>
+      <div class="matrix-quadrant q3">
+        <h4>Phase 3 — Pioneer</h4>
+        <ul class="matrix-list">
+          <li>Cruise-native AI planning</li>
+          <li>AI group decision mediator</li>
+          <li>Conductor briefing tool (B2B)</li>
+          <li>Accessibility-first mode</li>
+          <li>Carbon footprint estimator</li>
+          <li>AI savings recommendations</li>
+          <li>Post-trip recommendation engine</li>
+        </ul>
+      </div>
+      <div class="matrix-quadrant q4">
+        <h4>Phase 4 — Ecosystem</h4>
+        <ul class="matrix-list">
+          <li>Loyalty / points integration</li>
+          <li>Travel journal + reels</li>
+          <li>Packing list generator</li>
+          <li>Smart check-in automation</li>
+          <li>Group broadcast messaging</li>
+          <li>Post-trip retention loop</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="phase">
+        <div class="phase-marker">
+          <div class="phase-dot p1">1</div>
+          <div class="phase-line"></div>
+        </div>
+        <div class="phase-content">
+          <div class="phase-header">
+            <span class="phase-title">Foundation — Core Itinerary Experience</span>
+            <span class="phase-time">Months 1–4</span>
+          </div>
+          <ul class="phase-items">
+            <li>Onboarding UI (conversational, 5-step), preference model design</li>
+            <li>Hankyu inventory API integration for domestic tours and dynamic packages</li>
+            <li>AI itinerary generation engine (LLM + inventory query layer)</li>
+            <li>Map integration with journey arc visualisation</li>
+            <li>Booking flow integration and cart handoff</li>
+            <li>PDF export and web share link</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-marker">
+          <div class="phase-dot p2">2</div>
+          <div class="phase-line"></div>
+        </div>
+        <div class="phase-content">
+          <div class="phase-header">
+            <span class="phase-title">Intelligence Layer — Live &amp; Collaborative</span>
+            <span class="phase-time">Months 5–9</span>
+          </div>
+          <ul class="phase-items">
+            <li>Brand routing engine (persona detection and sub-brand mapping)</li>
+            <li>Real-time collaborative editing with multi-user presence</li>
+            <li>Weather API integration and proactive swap suggestions</li>
+            <li>WhatsApp Business API and SMS alert system</li>
+            <li>Location-based concierge (GPS-aware, natural language queries)</li>
+            <li>On-trip expense tracking and budget alerts</li>
+            <li>Offline itinerary and map caching</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-marker">
+          <div class="phase-dot p3">3</div>
+          <div class="phase-line"></div>
+        </div>
+        <div class="phase-content">
+          <div class="phase-header">
+            <span class="phase-title">Pioneer Features — Category Leadership</span>
+            <span class="phase-time">Months 10–16</span>
+          </div>
+          <ul class="phase-items">
+            <li>Cruise-native AI planning module (port windows, shore excursions, ship-specific filters)</li>
+            <li>AI group decision mediator (preference synthesis, voting, compromise generation)</li>
+            <li>Conductor briefing tool (B2B dashboard, live itinerary push, group broadcast)</li>
+            <li>Accessibility-first planning mode with verified mobility data</li>
+            <li>Geopolitical safety monitoring with MOFA advisory integration</li>
+            <li>Carbon footprint estimator and lower-carbon alternatives</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-marker">
+          <div class="phase-dot p4">4</div>
+          <div class="phase-line" style="display:none"></div>
+        </div>
+        <div class="phase-content">
+          <div class="phase-header">
+            <span class="phase-title">Ecosystem — Retention &amp; Loyalty</span>
+            <span class="phase-time">Months 17–24</span>
+          </div>
+          <ul class="phase-items">
+            <li>Post-trip recommendation engine and retention loop</li>
+            <li>Loyalty / Hankyu points integration</li>
+            <li>Travel journal, photo attachment, and AI narrative summary</li>
+            <li>Packing list generator and smart check-in automation</li>
+            <li>Full Japanese-English bilingual AI interface polish</li>
+            <li>B2C to B2B expansion (tour operators building on platform)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout note">
+      <strong>A note on sequencing:</strong> The roadmap above assumes Phase 1 achieves strong user validation — particularly that the inventory-native itinerary generation produces results users find meaningfully better than navigating Hankyu's existing search interface. If Phase 1 validation shows strong traction with the cruise product (unexpected), Phase 3's cruise module should be accelerated ahead of other Phase 2/3 features, as it represents the most uncontested competitive territory in AI travel planning today.
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<div class="footer">
+  <div><strong>Hankyu Travel International</strong> — AI Itinerary Platform Development Plan</div>
+  <div>Version 1.0 · June 2026 · Confidential</div>
+</div>
+
+</body>
+</html>
